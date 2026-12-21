@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#FBFAFF,#14121F);--card:light-dark(#FFFFFF,#1F1C2E);--ink:light-dark(#1E1B33,#EDEBF7);--soft:light-dark(#5B5873,#A6A2BF);--line:light-dark(#ECE6FF,#2E2A45);--pri:#6D4AFF;--pri2:light-dark(#4B2FD6,#B9A8FF);--chip:light-dark(#EEE8FF,#2B2350);--warnbg:light-dark(#FFF4E0,#3A2C12);--warn:light-dark(#7A4A00,#F3C98A)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 main{padding:12px 20px 40px;display:flex;flex-direction:column;gap:20px}
@@ -144,6 +145,58 @@ button,.btn{font:inherit;cursor:pointer}
   <label class="again">다른 포카 찾기<input type="file" id="file2" accept="image/*" aria-label="다른 포카 사진 올리기"></label>
 </main>
 
+<style>
+#submit{display:none}
+.sub #home,.sub #result{display:none}.sub #submit{display:flex}
+.fcard{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.fcard h2{font-size:20px;font-weight:900}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ph2{position:relative;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+.ph2 .box{position:relative;aspect-ratio:55/85;border-radius:12px;border:2px dashed light-dark(#CBBEFF,#4A3F80);background:var(--chip);display:grid;place-items:center;overflow:hidden;color:var(--soft);font-weight:500;font-size:12px;text-align:center;padding:8px}
+.ph2 .box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph2 input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+.ph2:focus-within .box{outline:3px solid var(--pri);outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.fld small{font-weight:400;color:var(--soft);font-size:12px}
+.fld input,.fld select,.fld textarea{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid light-dark(#D8D3EA,#3A3555);border-radius:12px;padding:12px;min-height:48px;width:100%}
+.fld textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.send{height:56px;border-radius:16px;border:0;background:var(--pri);color:#fff;font-size:17px;font-weight:700}
+.send:disabled{opacity:.5}
+.fmsg{font-size:14px;text-align:center;margin:0;min-height:20px}
+.fmsg.err{color:#d23c5b}.fmsg.ok{color:#1f9d6b;font-weight:700}
+.subbtn{height:50px;border-radius:14px;border:1.5px solid var(--pri);background:var(--card);color:var(--pri2);font-size:16px;font-weight:700;width:100%}
+.done-card{background:var(--card);border-radius:20px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.done-card h2{font-size:22px;font-weight:900}
+</style>
+<main id="submit">
+  <form class="fcard" id="subform" novalidate>
+    <div><h2>이 포카 정보를 알려주세요</h2><p class="soft" style="margin:4px 0 0;font-size:14px">보내주신 제보는 확인한 뒤에 인식 목록에 추가돼요.</p></div>
+    <div class="photos">
+      <label class="ph2">앞면 *<span class="box" id="fbox">앞면 사진<input type="file" id="ffront" accept="image/*" aria-label="앞면 사진"></span></label>
+      <label class="ph2">뒷면<span class="box" id="bbox">뒷면 사진<br>(있으면 좋아요)<input type="file" id="fback" accept="image/*" aria-label="뒷면 사진"></span></label>
+    </div>
+    <div class="two">
+      <label class="fld">멤버 *<select id="s_member" required><option value="">선택</option><option>시온</option><option>리쿠</option><option>유우시</option><option>재희</option><option>료</option><option>사쿠야</option><option>단체</option><option>모름</option></select></label>
+      <label class="fld">출처 유형<select id="s_type"><option value="">선택</option><option>앨범 포함</option><option>판매처 미공포</option><option>럭키드로우</option><option>팬싸</option><option>쇼케이스</option><option>MD</option><option>팬클럽</option><option>기타</option><option>모름</option></select></label>
+    </div>
+    <label class="fld">앨범 · 활동<select id="s_act"><option value="">선택</option><option>I SPY</option><option>Ode to Love</option><option>COLOR</option><option>poppop</option><option>Steady</option><option>Songbird</option><option>WISH</option><option>WISHFUL (일본)</option><option>WISHLIST (일본)</option><option>YO-I-DON / BOY MEETS GIRL (일본)</option><option>콘서트·팬미팅 MD</option><option>시즌그리팅</option><option>일본 팬클럽 위시북 회지</option><option>기타</option><option>모름</option></select></label>
+    <label class="fld">판매처 / 이벤트<small>예: 애플뮤직, 케이타운포유, 팝업스토어</small><input id="s_shop" maxlength="200" autocomplete="off"></label>
+    <label class="fld">버전 · 종류<small>예: Photobook Ver. 아잉 버전, A 포토카드</small><input id="s_ver" maxlength="200" autocomplete="off"></label>
+    <label class="fld">공식 상품명<small>영어 그대로 붙여넣어도 괜찮아요</small><input id="s_name" maxlength="300" autocomplete="off"></label>
+    <label class="fld">메모<small>구분 포인트나 근거 링크가 있으면 적어주세요</small><textarea id="s_memo" maxlength="500"></textarea></label>
+    <label class="fld">닉네임 (선택)<small>누가 알려줬는지 기록할 때만 써요</small><input id="s_nick" maxlength="30" autocomplete="nickname"></label>
+    <button class="send" id="send" type="submit">제보 보내기</button>
+    <p class="fmsg" id="fmsg" role="status"></p>
+    <p class="soft" style="font-size:12px;margin:0">사진은 보내기 전에 크기를 줄이고 위치 정보를 지워요. 보낸 제보는 다른 사람에게 보이지 않아요.</p>
+  </form>
+  <div class="done-card" id="donecard" hidden>
+    <h2>제보 고마워요!</h2>
+    <p class="soft" style="margin:0">확인한 뒤에 인식 목록에 추가할게요.</p>
+    <button class="send" id="another" type="button" style="width:100%">다른 포카 찾기</button>
+  </div>
+</main>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js" async id="cvjs"></script>
@@ -153,7 +206,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=t=>{$('status').textContent=t};
 const prog=p=>{$('progfill').style.width=Math.round(p*100)+'%';$('prog').hidden=p>=1};
-let cards=[],db=[],det=null,bf=null,ready=false,pending=null,last=null;
+let cards=[],db=[],det=null,bf=null,ready=false,pending=null,lastFile=null,lastMatch=null;
 
 const title=c=>`${c.member} · ${c.act==='기타'?c.shop:c.act}`;
 const subt=c=>`${c.type} · ${c.ver}`;
@@ -219,10 +272,13 @@ async function buildDb(){
 }
 
 /* 화면 전환 */
-const view=v=>{document.body.classList.toggle('res',v==='res');$('logo').firstChild.textContent=v==='res'?'인식 결과':'포카';$('logo').querySelector('b').hidden=v==='res';$('logo').querySelector('svg').style.display=v==='res'?'none':'';scrollTo(0,0)};
-$('back').addEventListener('click',()=>view('home'));
+let cur='home';
+const view=v=>{cur=v;const b=document.body.classList;b.toggle('res',v!=='home');b.toggle('sub',v==='sub');
+  $('logo').firstChild.textContent=v==='res'?'인식 결과':v==='sub'?'포카 제보하기':'포카';$('logo').querySelector('b').hidden=v!=='home';$('logo').querySelector('svg').style.display=v==='home'?'':'none';scrollTo(0,0)};
+$('back').addEventListener('click',()=>view(cur==='sub'&&lastFile?'res':'home'));
 
 async function run(file){
+  lastFile=file;lastMatch=null;
   const url=URL.createObjectURL(file);
   view('res');
   $('rcard').classList.add('busy');
@@ -255,15 +311,67 @@ function show(res,url,ms){
   $('others').innerHTML=`<h2>다른 후보</h2><div class="orow">${rest.map(r=>`<figure><img src="${r.c.img}" alt=""><b>${esc(title(r.c))}</b><small>${level(r.s,top)} · ${r.s}점</small></figure>`).join('')}</div>`;
   const sameMember=v!=='none'&&rest.some(r=>r.c.member===a.c.member&&r.s>=15);
   $('tip').innerHTML=v==='maybe'?'<div class="tip">비슷한 포카가 있어요. 반사를 줄이고 정면에서 한 장 더 찍어보면 더 정확해요.</div>'
-    :v==='none'?'<div class="tip">조명 반사가 심하면 못 찾을 수 있어요. 등록되지 않은 포카라면 정보를 알려주세요. 다음 버전에 넣을게요.</div>'
+    :v==='none'?'<div class="tip">조명 반사가 심하면 못 찾을 수 있어요. 등록되지 않은 포카라면 아래에서 제보해 주세요.</div><button class="subbtn" type="button" data-sub>이 포카 제보하기</button>'
     :sameMember?`<div class="tip">같은 멤버의 다른 포카도 후보에 있어요. 위 참조 사진과 같은지 한 번 더 확인해 주세요.</div>`:'';
   $('score').textContent=`1순위 ${top}점 · 2순위 ${b?.s??0}점 · 비교 ${(ms/1000).toFixed(1)}초`;
+  lastMatch={id:v==='none'?null:a.c.id,s:top};
   const entry={t:Date.now(),top:v==='none'?'없음':title(a.c),s:top,v,ok:null};
   const l=getLog();l.push(entry);setLog(l);renderLog();
   $('acts').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;
     const l=getLog();const x=l.find(y=>y.t===entry.t);if(x){x.ok=bt.dataset.ok==='1';setLog(l);renderLog()}
-    $('acts').classList.add('done');$('acts').insertAdjacentHTML('afterend','<p class="thanks">테스트 기록에 남겼어요.</p>')});
+    $('acts').classList.add('done');$('acts').insertAdjacentHTML('afterend','<p class="thanks">테스트 기록에 남겼어요.</p>');
+    if(bt.dataset.ok==='0'&&!document.querySelector('#tip [data-sub]'))$('tip').insertAdjacentHTML('beforeend','<button class="subbtn" type="button" data-sub style="margin-top:10px">맞는 정보 제보하기</button>')});
 }
+
+
+/* 제보 (Supabase) — 설정은 supabase설정.txt 값으로 채워요 */
+const SUPABASE_URL='https://yjqwhlaaadtlfmghrmqb.supabase.co';
+const SUPABASE_KEY='sb_publishable_KM_uDKFsyTITREbSSh3gEQ_lKNTQJYe';
+let fFront=null,fBack=null;
+const setBox=(id,f)=>{const b=$(id),old=b.querySelector('img');if(old)old.remove();if(f){const im=document.createElement('img');im.alt='';im.src=URL.createObjectURL(f);b.prepend(im)}};
+$('tip').addEventListener('click',e=>{if(e.target.closest('[data-sub]'))openSub()});
+function openSub(){
+  fFront=lastFile;fBack=null;setBox('fbox',fFront);setBox('bbox',null);
+  $('subform').hidden=false;$('donecard').hidden=true;$('fmsg').textContent='';$('fmsg').className='fmsg';
+  if(!SUPABASE_URL||!SUPABASE_KEY){$('send').disabled=true;$('fmsg').textContent='제보 기능은 아직 준비 중이에요.'}
+  view('sub');
+}
+$('ffront').addEventListener('change',e=>{if(e.target.files[0]){fFront=e.target.files[0];setBox('fbox',fFront)}});
+$('fback').addEventListener('change',e=>{if(e.target.files[0]){fBack=e.target.files[0];setBox('bbox',fBack)}});
+$('another').addEventListener('click',()=>{lastFile=null;view('home')});
+
+async function shrink(file,max=1600){
+  let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await loadImg(URL.createObjectURL(file))}
+  const c=toCanvas(src,max);
+  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진 변환 실패')),'image/jpeg',.85));
+}
+const hdr=extra=>{const h={apikey:SUPABASE_KEY,...extra};if(SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_KEY;return h};
+async function upload(path,blob){
+  const r=await fetch(`${SUPABASE_URL}/storage/v1/object/submissions/${path}`,{method:'POST',headers:hdr({'Content-Type':'image/jpeg','x-upsert':'false'}),body:blob});
+  if(!r.ok)throw new Error('사진 업로드 실패 ('+r.status+')');return path;
+}
+const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+$('subform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=(t,c)=>{$('fmsg').textContent=t;$('fmsg').className='fmsg '+(c||'')};
+  if(!fFront)return msg('앞면 사진을 넣어주세요.','err');
+  if(!$('s_member').value)return msg('멤버를 골라주세요.','err');
+  $('send').disabled=true;msg('보내는 중…');
+  try{
+    const id=rid(),day=today();
+    const front=await upload(`${day}/${id}_front.jpg`,await shrink(fFront));
+    const back=fBack?await upload(`${day}/${id}_back.jpg`,await shrink(fBack)):null;
+    const v=x=>$(x).value.trim()||null;
+    const row={member:v('s_member'),source_type:v('s_type'),activity:v('s_act'),shop:v('s_shop'),version:v('s_ver'),official_name:v('s_name'),memo:v('s_memo'),nickname:v('s_nick'),front_path:front,back_path:back,matched_id:lastMatch?.id??null,match_score:lastMatch?.s??null};
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/submissions`,{method:'POST',headers:hdr({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(row)});
+    if(!r.ok)throw new Error('제보 저장 실패 ('+r.status+')');
+    for(const x of ['s_member','s_type','s_act','s_shop','s_ver','s_name','s_memo'])$(x).value='';
+    $('subform').hidden=true;$('donecard').hidden=false;scrollTo(0,0);
+  }catch(err){msg(err.message+' 잠시 뒤 다시 보내주세요.','err')}
+  finally{$('send').disabled=false}
+});
 
 for(const id of ['file','file2'])$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)run(f)});
 
