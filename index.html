@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포카어디 테스트</title>
+<meta name="claude:search" content="포카 사진을 올리면 등록된 포토카드 중 같은 카드를 찾아 앨범, 판매처, 버전을 알려주는 모바일 웹 테스트 화면입니다. 홈 카드에서 사진을 올리면 휴대폰 안에서 이미지 특징점을 비교하고, 올린 사진과 참조 사진을 나란히 보여주며 일치도와 다른 후보를 표시합니다. 포토카드 출처 판별기, 포카 인식 앱이라고도 부를 수 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBFAFF,#14121F);--card:light-dark(#FFFFFF,#1F1C2E);--ink:light-dark(#1E1B33,#EDEBF7);--soft:light-dark(#5B5873,#A6A2BF);--line:light-dark(#ECE6FF,#2E2A45);--pri:#6D4AFF;--pri2:light-dark(#4B2FD6,#B9A8FF);--chip:light-dark(#EEE8FF,#2B2350);--warnbg:light-dark(#FFF4E0,#3A2C12);--warn:light-dark(#7A4A00,#F3C98A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+main{padding:12px 20px 40px;display:flex;flex-direction:column;gap:20px}
+h1,h2{margin:0;letter-spacing:-.5px}
+.soft{color:var(--soft)}
+button,.btn{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{padding:20px 20px 8px;display:flex;justify-content:space-between;align-items:center;min-height:56px}
+.logo{font-size:20px;font-weight:900;letter-spacing:-.5px;display:flex;align-items:center;gap:2px}
+.logo b{color:var(--pri);font-weight:900}
+.pill{font-size:12px;font-weight:500;background:var(--chip);color:var(--pri2);padding:6px 10px;border-radius:999px}
+.back{display:none;width:44px;height:44px;margin-left:-12px;border:0;background:none;color:var(--ink);align-items:center;justify-content:center}
+.res .back{display:flex}.res .logo{font-size:17px;font-weight:700;margin-right:auto}
+</style>
+<header class="top" id="top">
+  <button class="back" id="back" type="button" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="logo" id="logo">포카<b>어디</b><svg width="14" height="14" viewBox="0 0 24 24" style="margin-top:-10px"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="#F5B6D6"/></svg></div>
+  <span class="pill">NCT WISH · 테스트</span>
+</header>
+
+<style>
+.hero{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(109,74,255,.10)}
+.hero h1{font-size:24px;line-height:1.35;font-weight:900}
+.hero p{margin:0;font-size:14px}
+.spark{position:absolute}
+.up{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:16px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;overflow:hidden}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+.up:focus-within{outline:3px solid var(--pri2);outline-offset:3px}
+.meta{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.meta b{color:var(--ink)}
+.prog{height:5px;border-radius:9px;background:var(--chip);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+</style>
+<main id="home">
+  <section class="hero">
+    <svg class="spark" width="26" height="26" viewBox="0 0 24 24" style="top:22px;right:28px"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="#CBBEFF"/></svg>
+    <svg class="spark" width="14" height="14" viewBox="0 0 24 24" style="top:56px;right:20px"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="#F5B6D6"/></svg>
+    <svg class="spark" width="12" height="12" viewBox="0 0 24 24" style="top:64px;right:58px"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="#9FE3CB"/></svg>
+    <h1>이 포카, 어디서<br>나온 거지?</h1>
+    <p class="soft">사진 한 장 올리면 앨범, 판매처, 이벤트까지 알려드려요.</p>
+    <label class="up">
+      <input type="file" id="file" accept="image/*" aria-label="사진 올리기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+      사진 올리기
+    </label>
+    <div class="meta soft">
+      <span id="status">인식 엔진 불러오는 중… (처음 한 번, 약 10MB)</span>
+      <span>슬리브 낀 채로, 비스듬해도 괜찮아요</span>
+    </div>
+    <div class="prog" id="prog"><i id="progfill"></i></div>
+  </section>
+
+  <style>
+  .sec h2{font-size:16px;font-weight:700}
+  .sechead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+  .grid figure{margin:0;display:flex;flex-direction:column;gap:4px}
+  .grid img{width:100%;aspect-ratio:55/85;object-fit:cover;border-radius:10px;display:block}
+  .grid b{font-size:12px}.grid small{font-size:11px;line-height:1.3;color:var(--soft)}
+  .more{margin-top:12px;width:100%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:14px;font-weight:500}
+  </style>
+  <section class="sec">
+    <div class="sechead"><h2>등록된 포카</h2><span class="soft" style="font-size:12px" id="dbcount"></span></div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" type="button" hidden>전체 보기</button>
+  </section>
+
+  <style>
+  .log{background:var(--card);border-radius:16px;padding:14px}
+  .log ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+  .log li{display:flex;justify-content:space-between;gap:8px}
+  .log .ok{color:#1f9d6b;font-weight:700}.log .ng{color:#d23c5b;font-weight:700}
+  .stats{display:flex;gap:10px}
+  .stats div{flex:1;background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+  .stats span{font-size:12px;color:var(--soft)}.stats strong{font-size:20px;font-weight:900}
+  .stats em{font-style:normal;font-size:13px;font-weight:500;color:var(--soft)}
+  </style>
+  <section class="sec">
+    <div class="sechead"><h2>내 테스트 기록</h2><button id="clear" type="button" class="soft" style="border:0;background:none;font-size:12px;min-height:44px">지우기</button></div>
+    <div class="stats"><div><span>테스트</span><strong id="tN">0<em> 회</em></strong></div><div><span>맞춘 비율</span><strong id="tAcc">–</strong></div></div>
+    <div class="log" id="log" hidden><ol id="logl"></ol></div>
+  </section>
+  <p class="soft" style="font-size:12px;margin:0">사진은 이 휴대폰 안에서만 비교하고 어디에도 올라가지 않아요. 테스트 기록도 이 브라우저에만 남아요.</p>
+</main>
+
+<style>
+#result{display:none}
+.res #home{display:none}.res #result{display:flex}
+.rcard{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 3px rgba(60,40,140,.08)}
+.rhead{display:flex;justify-content:space-between;align-items:center}
+.lv{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--chip);color:var(--pri2)}
+.lv.mid{background:var(--warnbg);color:var(--warn)}.lv.no{background:light-dark(#EFEEF3,#2A2838);color:var(--soft)}
+.pair{display:flex;gap:16px;justify-content:center;align-items:flex-end}
+.pair figure{margin:0;width:124px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;color:var(--soft)}
+.pair img,.pair .ph{width:100%;aspect-ratio:55/85;object-fit:cover;border-radius:12px;display:block;background:linear-gradient(135deg,#FFE1F0 0%,#E6DDFF 38%,#D6F5EA 70%,#FFF5D6 100%)}
+.pair .ref img{border:2px solid var(--pri)}
+.pair .ph{display:grid;place-items:center;font-size:12px;color:#6E6A88;padding:8px;text-align:center}
+.scan{position:relative;overflow:hidden;border-radius:12px;width:100%}
+.busy .scan::after{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(transparent,rgba(109,74,255,.45),transparent);animation:sc 1.1s linear infinite}
+@keyframes sc{from{transform:translateY(-100%)}to{transform:translateY(340%)}}
+.name{font-size:20px;font-weight:900}
+.sub{font-size:14px;color:var(--soft)}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;height:50px;border-radius:14px;font-size:16px}
+.yes{background:var(--pri);color:#fff;border:0;font-weight:700}
+.no{background:var(--card);border:1px solid light-dark(#D8D3EA,#3A3555);color:var(--ink);font-weight:500}
+.acts.done button{opacity:.45;pointer-events:none}
+.thanks{font-size:13px;color:var(--pri2);font-weight:500;margin:-6px 0 0}
+.others h2{font-size:15px;font-weight:700;margin-bottom:10px}
+.orow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.orow figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.orow img{width:100%;aspect-ratio:55/85;object-fit:cover;border-radius:8px;display:block}
+.orow b{font-size:11px;line-height:1.3}.orow small{font-size:10px;color:var(--soft)}
+.tip{background:var(--warnbg);border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;color:var(--warn)}
+.score{font-size:12px;color:var(--soft)}
+.again{height:52px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.again input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+</style>
+<main id="result" aria-live="polite">
+  <section class="rcard" id="rcard"></section>
+  <section class="others" id="others"></section>
+  <div id="tip"></div>
+  <div class="score" id="score"></div>
+  <label class="again">다른 포카 찾기<input type="file" id="file2" accept="image/*" aria-label="다른 포카 사진 올리기"></label>
+</main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js" async id="cvjs"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=t=>{$('status').textContent=t};
+const prog=p=>{$('progfill').style.width=Math.round(p*100)+'%';$('prog').hidden=p>=1};
+let cards=[],db=[],det=null,bf=null,ready=false,pending=null,last=null;
+
+const title=c=>`${c.member} · ${c.act==='기타'?c.shop:c.act}`;
+const subt=c=>`${c.type} · ${c.ver}`;
+
+/* 등록 포카 그리드 */
+let showAll=false;
+function renderGrid(){
+  $('dbcount').textContent=`${cards.length}장`;
+  const list=showAll?cards:cards.slice(0,6);
+  $('grid').innerHTML=list.map(c=>`<figure><img src="${c.img}" alt="" loading="lazy"><b>${esc(c.member)}</b><small>${esc(c.act==='기타'?c.shop:c.act)}<br>${esc(c.ver)}</small></figure>`).join('');
+  $('more').hidden=cards.length<=6;$('more').textContent=showAll?'접기':`전체 ${cards.length}장 보기`;
+}
+$('more').addEventListener('click',()=>{showAll=!showAll;renderGrid()});
+
+/* 테스트 기록 (이 브라우저에만) */
+const KEY='pocaeodi-test-log';
+const getLog=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const setLog=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
+function renderLog(){
+  const l=getLog(),judged=l.filter(x=>x.ok!=null);
+  $('tN').innerHTML=`${l.length}<em> 회</em>`;
+  $('tAcc').innerHTML=judged.length?`${Math.round(judged.filter(x=>x.ok).length/judged.length*100)}<em>% (${judged.length}회 중)</em>`:'–';
+  $('log').hidden=!l.length;
+  $('logl').innerHTML=l.slice(-8).reverse().map(x=>`<li><span>${esc(x.top)} <span class="soft">${x.s}점</span></span>${x.ok==null?'<span class="soft">미확인</span>':x.ok?'<span class="ok">맞음</span>':'<span class="ng">틀림</span>'}</li>`).join('');
+}
+$('clear').addEventListener('click',()=>{setLog([]);renderLog()});
+
+/* 인식 엔진 */
+function toCanvas(src,maxSide){
+  const w=src.width,h=src.height,s=Math.min(1,maxSide/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c;
+}
+function features(canvas){
+  const rgba=cv.imread(canvas),g=new cv.Mat();cv.cvtColor(rgba,g,cv.COLOR_RGBA2GRAY);rgba.delete();
+  const kp=new cv.KeyPointVector(),d=new cv.Mat(),none=new cv.Mat();
+  det.detectAndCompute(g,none,kp,d);g.delete();none.delete();
+  const pts=new Float32Array(kp.size()*2);for(let i=0;i<kp.size();i++){const p=kp.get(i).pt;pts[2*i]=p.x;pts[2*i+1]=p.y}
+  kp.delete();return {pts,d};
+}
+function score(q,r){
+  if(q.d.rows<2||r.d.rows<2)return 0;
+  const mv=new cv.DMatchVectorVector();bf.knnMatch(q.d,r.d,mv,2);
+  const a=[],b=[];
+  for(let i=0;i<mv.size();i++){const p=mv.get(i);if(p.size()===2){const m0=p.get(0),m1=p.get(1);if(m0.distance<0.8*m1.distance){a.push(q.pts[2*m0.queryIdx],q.pts[2*m0.queryIdx+1]);b.push(r.pts[2*m0.trainIdx],r.pts[2*m0.trainIdx+1])}}}
+  mv.delete();
+  if(a.length<16)return 0;
+  const A=cv.matFromArray(a.length/2,1,cv.CV_32FC2,a),B=cv.matFromArray(b.length/2,1,cv.CV_32FC2,b),mask=new cv.Mat();
+  const H=cv.findHomography(A,B,cv.RANSAC,5,mask);let n=0;for(let i=0;i<mask.rows;i++)n+=mask.data[i]?1:0;
+  A.delete();B.delete();mask.delete();H.delete();return n;
+}
+const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
+const tick=()=>new Promise(r=>setTimeout(r,30));
+
+async function buildDb(){
+  det=new cv.AKAZE();det.setThreshold(0.0008);bf=new cv.BFMatcher(cv.NORM_HAMMING);
+  for(let i=0;i<cards.length;i++){
+    status(`등록된 포카 준비 중… ${i+1}/${cards.length}`);prog(.5+.5*(i+1)/cards.length);await tick();
+    const im=await loadImg(cards[i].img);db.push({c:cards[i],...features(toCanvas(im,640))});
+  }
+  ready=true;prog(1);status(`준비 완료 · 등록된 포카 ${cards.length}장과 비교해요`);
+  if(pending){const f=pending;pending=null;run(f)}
+}
+
+/* 화면 전환 */
+const view=v=>{document.body.classList.toggle('res',v==='res');$('logo').firstChild.textContent=v==='res'?'인식 결과':'포카';$('logo').querySelector('b').hidden=v==='res';$('logo').querySelector('svg').style.display=v==='res'?'none':'';scrollTo(0,0)};
+$('back').addEventListener('click',()=>view('home'));
+
+async function run(file){
+  const url=URL.createObjectURL(file);
+  view('res');
+  $('rcard').classList.add('busy');
+  $('rcard').innerHTML=`<div class="rhead"><span class="lv no">${ready?'비교하는 중…':'엔진 준비 중…'}</span><span class="soft" style="font-size:12px">등록 ${cards.length}장</span></div>
+   <div class="pair"><figure><div class="scan"><img src="${url}" alt="올린 사진"></div>올린 사진</figure><figure class="ref"><div class="ph">찾는 중</div>DB 참조</figure></div>`;
+  $('others').innerHTML='';$('tip').innerHTML='';$('score').textContent='';
+  if(!ready){pending=file;return}
+  await tick();
+  const t0=performance.now();
+  let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){src=await loadImg(url)}
+  const q=features(toCanvas(src,960));
+  const res=db.map(r=>({s:score(q,r),c:r.c}));q.d.delete();res.sort((x,y)=>y.s-x.s);
+  show(res,url,Math.round(performance.now()-t0));
+}
+
+function level(s,top){const r=s/Math.max(top,1);return s>=50&&r>.6?'높음':s>=25&&r>.3?'보통':'낮음'}
+
+function show(res,url,ms){
+  const [a,b]=res,top=a.s,sec=Math.max(b?.s??0,1);
+  const v=top>=50&&top>=3*sec?'match':top>=25&&top>=2*sec?'maybe':'none';
+  const lv={match:['일치도 높음',''],maybe:['일치도 보통','mid'],none:['등록되지 않은 포카','no']}[v];
+  $('rcard').classList.remove('busy');
+  const ref=v==='none'?`<div class="ph">아직 등록되지<br>않은 포카예요</div>`:`<img src="${a.c.img}" alt="참조 사진">`;
+  $('rcard').innerHTML=`<div class="rhead"><span class="lv ${lv[1]}">${lv[0]}</span><span class="soft" style="font-size:12px">${v==='none'?'후보 없음':'1순위 후보'}</span></div>
+   <div class="pair"><figure><div class="scan"><img src="${url}" alt="올린 사진"></div>올린 사진</figure><figure class="ref">${ref}DB 참조</figure></div>
+   ${v==='none'?`<div><div class="name">아직 모르는 포카예요</div><div class="sub">등록된 ${res.length}장 중 같은 포카를 찾지 못했어요.</div></div>`
+   :`<div><div class="name">${esc(title(a.c))}</div><div class="sub">${esc(subt(a.c))}</div></div>`}
+   <div class="acts" id="acts"><button class="yes" type="button" data-ok="1">${v==='none'?'맞아요, 없는 포카예요':'이 포카 맞아요'}</button><button class="no" type="button" data-ok="0">${v==='none'?'등록된 포카예요':'다른 포카예요'}</button></div>`;
+  const rest=(v==='none'?res:res.slice(1)).slice(0,4);
+  $('others').innerHTML=`<h2>다른 후보</h2><div class="orow">${rest.map(r=>`<figure><img src="${r.c.img}" alt=""><b>${esc(title(r.c))}</b><small>${level(r.s,top)} · ${r.s}점</small></figure>`).join('')}</div>`;
+  const sameMember=v!=='none'&&rest.some(r=>r.c.member===a.c.member&&r.s>=15);
+  $('tip').innerHTML=v==='maybe'?'<div class="tip">비슷한 포카가 있어요. 반사를 줄이고 정면에서 한 장 더 찍어보면 더 정확해요.</div>'
+    :v==='none'?'<div class="tip">조명 반사가 심하면 못 찾을 수 있어요. 등록되지 않은 포카라면 정보를 알려주세요. 다음 버전에 넣을게요.</div>'
+    :sameMember?`<div class="tip">같은 멤버의 다른 포카도 후보에 있어요. 위 참조 사진과 같은지 한 번 더 확인해 주세요.</div>`:'';
+  $('score').textContent=`1순위 ${top}점 · 2순위 ${b?.s??0}점 · 비교 ${(ms/1000).toFixed(1)}초`;
+  const entry={t:Date.now(),top:v==='none'?'없음':title(a.c),s:top,v,ok:null};
+  const l=getLog();l.push(entry);setLog(l);renderLog();
+  $('acts').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;
+    const l=getLog();const x=l.find(y=>y.t===entry.t);if(x){x.ok=bt.dataset.ok==='1';setLog(l);renderLog()}
+    $('acts').classList.add('done');$('acts').insertAdjacentHTML('afterend','<p class="thanks">테스트 기록에 남겼어요.</p>')});
+}
+
+for(const id of ['file','file2'])$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)run(f)});
+
+async function waitCv(){
+  await new Promise((ok,no)=>{const s=$('cvjs');if(window.cv)return ok();s.addEventListener('load',ok);s.addEventListener('error',()=>no(new Error('엔진 파일을 받지 못했어요')))});
+  if(window.cv instanceof Promise)window.cv=await window.cv;
+  if(!cv.Mat)await new Promise(r=>{cv.onRuntimeInitialized=r});
+}
+
+renderLog();
+(async()=>{
+  prog(.08);
+  try{
+    const r=await fetch('cards.json');cards=await r.json();renderGrid();prog(.15);
+    let p=.15;const iv=setInterval(()=>{p=Math.min(.48,p+.015);prog(p)},400);
+    await waitCv();clearInterval(iv);
+    await buildDb();
+  }catch(e){status('불러오기에 실패했어요. 새로고침해 주세요. ('+e.message+')');console.error(e)}
+})();
+}
+</script>
+</body>
+</html>
