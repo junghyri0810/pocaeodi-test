@@ -208,14 +208,16 @@ const status=t=>{$('status').textContent=t};
 const prog=p=>{$('progfill').style.width=Math.round(p*100)+'%';$('prog').hidden=p>=1};
 let cards=[],db=[],det=null,bf=null,ready=false,pending=null,lastFile=null,lastMatch=null;
 
-const title=c=>`${c.member} · ${c.act==='기타'?c.shop:c.act}`;
-const subt=c=>`${c.type} · ${c.ver}`;
+const SHOPACT=['기타','팝업','콜라보'];
+const head=c=>SHOPACT.includes(c.act)&&c.shop?c.shop:c.act;
+const title=c=>`${c.member} · ${head(c)}`;
+const subt=c=>[c.type,(!SHOPACT.includes(c.act)&&c.shop&&!/^앨범/.test(c.shop))?c.shop:'',c.ver].filter(Boolean).join(' · ');
 
 /* 등록 포카 그리드 */
 let showAll=false;
 function renderGrid(){
   const list=showAll?cards:cards.slice(0,6);
-  $('grid').innerHTML=list.map(c=>`<figure><img src="${c.img}" alt="" loading="lazy"><b>${esc(c.member)}</b><small>${esc(c.act==='기타'?c.shop:c.act)}<br>${esc(c.ver)}</small></figure>`).join('');
+  $('grid').innerHTML=list.map(c=>`<figure><img src="${c.img}" alt="" loading="lazy"><b>${esc(c.member)}</b><small>${esc(head(c))}<br>${esc(c.ver)}</small></figure>`).join('');
   $('more').hidden=cards.length<=6;$('more').textContent=showAll?'접기':'전체 보기';
 }
 $('more').addEventListener('click',()=>{showAll=!showAll;renderGrid()});
