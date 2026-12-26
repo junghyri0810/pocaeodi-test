@@ -65,7 +65,7 @@ button,.btn{font:inherit;cursor:pointer}
       사진 올리기
     </label>
     <div class="meta soft">
-      <span id="status">인식 엔진 불러오는 중… (처음 한 번, 약 10MB)</span>
+      <span id="status"></span>
       <span>슬리브 낀 채로, 비스듬해도 괜찮아요</span>
     </div>
     <div class="prog" id="prog"><i id="progfill"></i></div>
@@ -214,10 +214,9 @@ const subt=c=>`${c.type} · ${c.ver}`;
 /* 등록 포카 그리드 */
 let showAll=false;
 function renderGrid(){
-  $('dbcount').textContent=`${cards.length}장`;
   const list=showAll?cards:cards.slice(0,6);
   $('grid').innerHTML=list.map(c=>`<figure><img src="${c.img}" alt="" loading="lazy"><b>${esc(c.member)}</b><small>${esc(c.act==='기타'?c.shop:c.act)}<br>${esc(c.ver)}</small></figure>`).join('');
-  $('more').hidden=cards.length<=6;$('more').textContent=showAll?'접기':`전체 ${cards.length}장 보기`;
+  $('more').hidden=cards.length<=6;$('more').textContent=showAll?'접기':'전체 보기';
 }
 $('more').addEventListener('click',()=>{showAll=!showAll;renderGrid()});
 
@@ -264,10 +263,10 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
 async function buildDb(){
   det=new cv.AKAZE();det.setThreshold(0.0008);bf=new cv.BFMatcher(cv.NORM_HAMMING);
   for(let i=0;i<cards.length;i++){
-    status(`등록된 포카 준비 중… ${i+1}/${cards.length}`);prog(.5+.5*(i+1)/cards.length);await tick();
+    prog(.5+.5*(i+1)/cards.length);await tick();
     const im=await loadImg(cards[i].img);db.push({c:cards[i],...features(toCanvas(im,640))});
   }
-  ready=true;prog(1);status(`준비 완료 · 등록된 포카 ${cards.length}장과 비교해요`);
+  ready=true;prog(1);$('prog').hidden=true;
   if(pending){const f=pending;pending=null;run(f)}
 }
 
@@ -282,7 +281,7 @@ async function run(file){
   const url=URL.createObjectURL(file);
   view('res');
   $('rcard').classList.add('busy');
-  $('rcard').innerHTML=`<div class="rhead"><span class="lv no">${ready?'비교하는 중…':'엔진 준비 중…'}</span><span class="soft" style="font-size:12px">등록 ${cards.length}장</span></div>
+  $('rcard').innerHTML=`<div class="rhead"><span class="lv no">${ready?'비교하는 중…':'잠시만요…'}</span></div>
    <div class="pair"><figure><div class="scan"><img src="${url}" alt="올린 사진"></div>올린 사진</figure><figure class="ref"><div class="ph">찾는 중</div>DB 참조</figure></div>`;
   $('others').innerHTML='';$('tip').innerHTML='';$('score').textContent='';
   if(!ready){pending=file;return}
@@ -304,7 +303,7 @@ function show(res,url,ms){
   const ref=v==='none'?`<div class="ph">아직 등록되지<br>않은 포카예요</div>`:`<img src="${a.c.img}" alt="참조 사진">`;
   $('rcard').innerHTML=`<div class="rhead"><span class="lv ${lv[1]}">${lv[0]}</span><span class="soft" style="font-size:12px">${v==='none'?'후보 없음':'1순위 후보'}</span></div>
    <div class="pair"><figure><div class="scan"><img src="${url}" alt="올린 사진"></div>올린 사진</figure><figure class="ref">${ref}DB 참조</figure></div>
-   ${v==='none'?`<div><div class="name">아직 모르는 포카예요</div><div class="sub">등록된 ${res.length}장 중 같은 포카를 찾지 못했어요.</div></div>`
+   ${v==='none'?`<div><div class="name">아직 모르는 포카예요</div><div class="sub">같은 포카를 찾지 못했어요.</div></div>`
    :`<div><div class="name">${esc(title(a.c))}</div><div class="sub">${esc(subt(a.c))}</div></div>`}
    <div class="acts" id="acts"><button class="yes" type="button" data-ok="1">${v==='none'?'맞아요, 없는 포카예요':'이 포카 맞아요'}</button><button class="no" type="button" data-ok="0">${v==='none'?'등록된 포카예요':'다른 포카예요'}</button></div>`;
   const rest=(v==='none'?res:res.slice(1)).slice(0,4);
